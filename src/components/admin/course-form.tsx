@@ -84,9 +84,6 @@ export function CourseForm() {
 
   async function onSubmit(values: CourseFormValues) {
     try {
-      // NOTE: File handling (video, resource files) is not implemented.
-      // This will require a backend service like Firebase Storage.
-      // For now, we're saving the text data.
       await saveCourse(values);
       toast({
         title: "Formation enregistrée !",
@@ -326,7 +323,7 @@ function ResourceFields({ control, moduleIndex, lessonIndex }: { control: any, m
     name: `modules.${moduleIndex}.lessons.${lessonIndex}.resources`,
   });
 
-  const { watch } = useFormContext();
+  const { watch, register } = useFormContext();
 
   return (
     <div className="space-y-3 pt-3 border-t">
@@ -406,7 +403,7 @@ function ResourceFields({ control, moduleIndex, lessonIndex }: { control: any, m
                                    <Input 
                                       type="file" 
                                       accept=".pdf,.zip,.doc,.docx"
-                                      {...control.register(`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.file`)}
+                                      {...register(`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.file`)}
                                     />
                                 </FormControl>
                                 <FormDescription className="text-xs">L'upload de fichier n'est pas encore fonctionnel.</FormDescription>
