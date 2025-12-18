@@ -1,4 +1,5 @@
 import { PlusCircle } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,9 +23,11 @@ export default function AdminCoursesPage() {
             Ajoutez, modifiez ou supprimez des formations sur la plateforme.
           </p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Ajouter une formation
+        <Button asChild>
+          <Link href="/admin/courses/new">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Ajouter une formation
+          </Link>
         </Button>
       </div>
 
