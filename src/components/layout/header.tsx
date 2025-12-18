@@ -35,6 +35,9 @@ export function Header() {
           ))}
         </nav>
         <div className="ml-auto flex items-center space-x-4">
+          <Button variant="outline" asChild>
+            <Link href="/admin">Admin</Link>
+          </Button>
           <Button variant="ghost" asChild>
             <Link href="/login">Se connecter</Link>
           </Button>
@@ -62,6 +65,14 @@ export function Header() {
                       </Link>
                     </SheetClose>
                   ))}
+                   <SheetClose asChild>
+                      <Link
+                        href="/admin"
+                        className="text-lg font-medium text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        Admin
+                      </Link>
+                    </SheetClose>
                 </div>
               </SheetContent>
             </Sheet>
