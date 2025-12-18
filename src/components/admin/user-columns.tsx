@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, ArrowUpDown } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -93,8 +94,12 @@ export const userColumns: ColumnDef<User>[] = [
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem>Voir le profil</DropdownMenuItem>
-                <DropdownMenuItem>Modifier</DropdownMenuItem>
+                 <DropdownMenuItem asChild>
+                  <Link href={`/admin/users/${user.id}`}>Voir le profil</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/admin/users/${user.id}/edit`}>Modifier</Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>Gérer les accès</DropdownMenuItem>
                 <DropdownMenuItem>Voir l'historique</DropdownMenuItem>
