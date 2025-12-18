@@ -8,15 +8,17 @@ export type User = {
   courses: string[]; // array of course IDs
 };
 
+export type Resource = {
+  name: string;
+  url: string;
+};
+
 export type Lesson = {
   id: string;
   title: string;
   videoUrl: string;
   content: string;
-  resources: {
-    name: string;
-    url: string;
-  }[];
+  resources: Resource[];
 };
 
 export type Module = {

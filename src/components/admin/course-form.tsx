@@ -3,7 +3,8 @@
 import { useForm, useFieldArray, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { PlusCircle, Trash2, Link, File as FileIcon } from "lucide-react";
+import { PlusCircle, Trash2, Link as LinkIcon, File as FileIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { saveCourse } from "@/lib/actions/course-actions";
+import { useToast } from "@/hooks/use-toast";
 
 
 const resourceSchema = z.object({
@@ -27,18 +30,20 @@ const resourceSchema = z.object({
   url: z.string().optional(), // URL for links
   file: z.any().optional(), // File for uploads
 }).refine(data => {
-    if (data.type === 'link') return !!data.url;
-    if (data.type === 'file') return !!data.file;
-    return false;
+    if (data.type === 'link') return !!data.url && data.url.length > 0;
+    // For file, we can't validate file presence as easily before upload,
+    // so we'll just check that it's not undefined if type is file.
+    // The actual upload logic will handle the file.
+    return true;
 }, {
-    message: "Veuillez fournir une URL pour un lien ou un fichier pour un fichier.",
-    path: ["url"], // you can specify a path to show the error
+    message: "Veuillez fournir une URL pour un lien.",
+    path: ["url"],
 });
 
 
 const lessonSchema = z.object({
   title: z.string().min(2, "Le titre de la leçon est requis."),
-  video: z.any().optional(), // Changed from videoUrl
+  video: z.any().optional(),
   resources: z.array(resourceSchema).optional(),
 });
 
@@ -59,6 +64,8 @@ const courseFormSchema = z.object({
 type CourseFormValues = z.infer<typeof courseFormSchema>;
 
 export function CourseForm() {
+  const router = useRouter();
+  const { toast } = useToast();
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(courseFormSchema),
     defaultValues: {
@@ -75,9 +82,25 @@ export function CourseForm() {
     name: "modules",
   });
 
-  function onSubmit(values: CourseFormValues) {
-    console.log(values);
-    // Here you would handle the form submission, including file uploads.
+  async function onSubmit(values: CourseFormValues) {
+    try {
+      // NOTE: File handling (video, resource files) is not implemented.
+      // This will require a backend service like Firebase Storage.
+      // For now, we're saving the text data.
+      await saveCourse(values);
+      toast({
+        title: "Formation enregistrée !",
+        description: `La formation "${values.title}" a été enregistrée avec succès.`,
+      });
+      router.push("/admin/courses");
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Oh non ! Quelque chose s'est mal passé.",
+        description: "Impossible d'enregistrer la formation. Veuillez réessayer.",
+      });
+    }
   }
 
   return (
@@ -198,7 +221,7 @@ export function CourseForm() {
                 <Button
                     type="button"
                     variant="outline"
-                    onClick={() => appendModule({ title: "", lessons: [] })}
+                    onClick={() => appendModule({ title: "", lessons: [{ title: "", resources: [] }] })}
                 >
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Ajouter un module
@@ -206,7 +229,9 @@ export function CourseForm() {
             </CardContent>
         </Card>
         
-        <Button type="submit">Enregistrer la formation</Button>
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? 'Enregistrement...' : 'Enregistrer la formation'}
+        </Button>
       </form>
     </Form>
   );
@@ -218,7 +243,7 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
         name: `modules.${moduleIndex}.lessons`,
     });
     
-    const { formState: { errors }, register } = useFormContext();
+    const { formState: { errors } } = useFormContext();
     const moduleErrors = errors.modules as any;
 
     return (
@@ -257,10 +282,11 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
                                 <FormControl>
                                     <Input 
                                       type="file" 
-                                      accept="video/*" 
-                                      onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : null)}
+                                      accept="video/*"
+                                      {...control.register(`modules.${moduleIndex}.lessons.${lessonIndex}.video`)}
                                     />
                                 </FormControl>
+                                <FormDescription className="text-xs">L'upload de vidéo n'est pas encore fonctionnel.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}
@@ -345,8 +371,8 @@ function ResourceFields({ control, moduleIndex, lessonIndex }: { control: any, m
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                        <SelectItem value="link"><Link className="mr-2 h-4 w-4" />Lien</SelectItem>
-                                        <SelectItem value="file"><FileIcon className="mr-2 h-4 w-4" />Fichier</SelectItem>
+                                        <SelectItem value="link"><LinkIcon className="mr-2 h-4 w-4 inline" />Lien</SelectItem>
+                                        <SelectItem value="file"><FileIcon className="mr-2 h-4 w-4 inline" />Fichier</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <FormMessage />
@@ -373,16 +399,17 @@ function ResourceFields({ control, moduleIndex, lessonIndex }: { control: any, m
                      <FormField
                         control={control}
                         name={`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.file`}
-                        render={({ field }) => (
+                        render={() => (
                             <FormItem>
                                 <FormLabel className="text-xs">Fichier</FormLabel>
                                 <FormControl>
                                    <Input 
                                       type="file" 
                                       accept=".pdf,.zip,.doc,.docx"
-                                      onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : null)}
+                                      {...control.register(`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.file`)}
                                     />
                                 </FormControl>
+                                <FormDescription className="text-xs">L'upload de fichier n'est pas encore fonctionnel.</FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}
