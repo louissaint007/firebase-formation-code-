@@ -14,8 +14,9 @@ import { Logo } from "@/components/logo";
 
 const navLinks = [
   { href: "/#courses", label: "Formations" },
-  { href: "/#about", label: "À propos" },
+  { href: "/about", label: "À propos" },
   { href: "/#testimonials", label: "Témoignages" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
