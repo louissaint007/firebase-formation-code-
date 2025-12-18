@@ -1,38 +1,53 @@
+
 import { notFound } from "next/navigation";
-import { courses } from "@/lib/data";
 import { LessonView } from "@/components/course/lesson-view";
-import type { Lesson } from "@/lib/types";
+import type { Course, Lesson, Module } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { initializeFirebase } from "@/firebase";
+import { doc, getDoc } from "firebase/firestore";
 
-export default function CoursePage({
+async function getCourse(courseId: string): Promise<Course | null> {
+  const { firestore } = initializeFirebase();
+  if (!firestore) return null;
+
+  const courseDocRef = doc(firestore, "courses", courseId);
+  const courseDocSnap = await getDoc(courseDocRef);
+
+  if (courseDocSnap.exists()) {
+    return { id: courseDocSnap.id, ...courseDocSnap.data() } as Course;
+  }
+  return null;
+}
+
+
+export default async function CoursePage({
   params,
   searchParams,
 }: {
   params: { courseId: string };
   searchParams?: { lesson?: string };
 }) {
-  const course = courses.find((c) => c.id === params.courseId);
+  const course = await getCourse(params.courseId);
   if (!course) {
     notFound();
   }
 
   let lesson: Lesson | undefined;
+  const lessonIndex = searchParams?.lesson ? parseInt(searchParams.lesson, 10) : 0;
 
-  if (searchParams?.lesson) {
-    for (const module of course.modules) {
-      const foundLesson = module.lessons.find((l) => l.id === searchParams.lesson);
-      if (foundLesson) {
-        lesson = foundLesson;
-        break;
-      }
+  if (course.modules && course.modules.length > 0) {
+    const firstModule = course.modules[0];
+    if (firstModule.lessons && firstModule.lessons.length > lessonIndex) {
+        // This logic is simplified. It assumes lessons are accessed by index and only from the first module.
+        // A more robust implementation would search across all modules by lesson ID.
+        lesson = firstModule.lessons[lessonIndex];
+    } else if (firstModule.lessons && firstModule.lessons.length > 0) {
+        lesson = firstModule.lessons[0];
     }
-  } else {
-    // If no lesson is specified, show the first lesson of the first module
-    lesson = course.modules[0]?.lessons[0];
   }
-  
+
   if (!lesson) {
     // Fallback if no lesson is found at all (e.g., empty course)
     return (

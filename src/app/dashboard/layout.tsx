@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -24,10 +25,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "@/components/logo";
-import { users } from "@/lib/data";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const user = users[0]; // mock user
+  const userName = "User"; // mock user name
 
   return (
     <SidebarProvider>
@@ -86,8 +86,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <span className="sr-only">Notifications</span>
               </Button>
               <Avatar>
-                <AvatarImage src={user.avatar.imageUrl} alt={user.name} />
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                <AvatarImage src="" alt={userName} />
+                <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
               </Avatar>
             </div>
           </header>

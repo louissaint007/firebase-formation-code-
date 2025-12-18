@@ -1,3 +1,4 @@
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -24,10 +25,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "@/components/logo";
-import { users } from "@/lib/data";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const adminUser = users[0]; // mock admin user
+  // Removed mock admin user
+  const adminName = "Admin";
 
   return (
     <SidebarProvider>
@@ -94,8 +95,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 <span className="sr-only">Notifications</span>
               </Button>
               <Avatar>
-                <AvatarImage src={adminUser.avatar.imageUrl} alt={adminUser.name} />
-                <AvatarFallback>{adminUser.name.charAt(0)}</AvatarFallback>
+                <AvatarImage src="" alt={adminName} />
+                <AvatarFallback>{adminName.charAt(0)}</AvatarFallback>
               </Avatar>
             </div>
           </header>

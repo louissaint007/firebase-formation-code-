@@ -1,10 +1,13 @@
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
-  Home,
   ChevronLeft,
   BookCopy,
 } from "lucide-react";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { initializeFirebase } from "@/firebase";
+import type { Course } from "@/lib/types";
 
 import {
   SidebarProvider,
@@ -16,9 +19,6 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
 import {
   Accordion,
@@ -27,22 +27,36 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-import { courses } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-export default function CourseLayout({
+async function getCourse(courseId: string): Promise<Course | null> {
+    const { firestore } = initializeFirebase();
+    if (!firestore) return null;
+  
+    const courseDocRef = doc(firestore, "courses", courseId);
+    const courseDocSnap = await getDoc(courseDocRef);
+  
+    if (courseDocSnap.exists()) {
+      return { id: courseDocSnap.id, ...courseDocSnap.data() } as Course;
+    }
+    return null;
+  }
+
+export default async function CourseLayout({
   children,
   params,
 }: {
   children: ReactNode;
   params: { courseId: string };
 }) {
-  const course = courses.find((c) => c.id === params.courseId);
+  const course = await getCourse(params.courseId);
 
   if (!course) {
     notFound();
   }
+
+  const defaultOpenModules = course.modules?.map((m, index) => `module-${index}`) || [];
 
   return (
     <SidebarProvider>
@@ -60,29 +74,33 @@ export default function CourseLayout({
             </div>
           </SidebarHeader>
           <SidebarContent className="p-0">
-            <Accordion type="multiple" defaultValue={course.modules.map(m => m.id)} className="w-full">
-              {course.modules.map((module) => (
-                <AccordionItem value={module.id} key={module.id} className="border-b-0">
-                  <AccordionTrigger className="px-4 py-2 text-sm font-semibold hover:no-underline hover:bg-muted/50">
-                    {module.title}
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-0">
-                    <SidebarMenu className="pl-4 border-l ml-4 py-2">
-                      {module.lessons.map((lesson) => (
-                         <SidebarMenuItem key={lesson.id}>
-                           <SidebarMenuButton size="sm" asChild>
-                              <Link href={`/courses/${course.id}?lesson=${lesson.id}`}>
-                               <BookCopy />
-                               <span>{lesson.title}</span>
-                             </Link>
-                           </SidebarMenuButton>
-                         </SidebarMenuItem>
-                      ))}
-                    </SidebarMenu>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            {course.modules && course.modules.length > 0 ? (
+                <Accordion type="multiple" defaultValue={defaultOpenModules} className="w-full">
+                {course.modules.map((module, moduleIndex) => (
+                    <AccordionItem value={`module-${moduleIndex}`} key={moduleIndex} className="border-b-0">
+                    <AccordionTrigger className="px-4 py-2 text-sm font-semibold hover:no-underline hover:bg-muted/50">
+                        {module.title}
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-0">
+                        <SidebarMenu className="pl-4 border-l ml-4 py-2">
+                        {module.lessons?.map((lesson, lessonIndex) => (
+                            <SidebarMenuItem key={lessonIndex}>
+                                <SidebarMenuButton size="sm" asChild>
+                                <Link href={`/courses/${course.id}?lesson=${lessonIndex}`}>
+                                    <BookCopy />
+                                    <span>{lesson.title}</span>
+                                </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        ))}
+                        </SidebarMenu>
+                    </AccordionContent>
+                    </AccordionItem>
+                ))}
+                </Accordion>
+            ) : (
+                <p className="p-4 text-sm text-muted-foreground">Aucun module dans ce cours.</p>
+            )}
           </SidebarContent>
         </Sidebar>
         <SidebarInset>

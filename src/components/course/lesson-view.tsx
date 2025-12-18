@@ -1,17 +1,24 @@
+
 "use client";
 
 import Image from "next/image";
-import type { Lesson } from "@/lib/types";
+import type { Lesson, User } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Paperclip, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { users } from "@/lib/data";
+
+// Mock user for comments
+const mockUsers: Partial<User>[] = [
+    { name: "Utilisateur", avatarUrl: "" },
+    { name: "Jane Doe", avatarUrl: "https://images.unsplash.com/flagged/photo-1559855603-ce4c8f480d76?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMHNtaWxpbmd8ZW58MHx8fHwxNzY1OTYyNjcxfDA&ixlib=rb-4.1.0&q=80&w=1080" }
+];
 
 export function LessonView({ lesson }: { lesson: Lesson }) {
-  const user = users[0]; // mock user
+  const user = mockUsers[0];
+  const commenter = mockUsers[1];
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -20,7 +27,7 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
       <Card className="mt-4 overflow-hidden">
         <div className="aspect-video w-full bg-slate-900 relative">
           <Image 
-            src={lesson.videoUrl} 
+            src={lesson.videoUrl || 'https://picsum.photos/seed/video/1280/720'} 
             alt={`Vidéo pour ${lesson.title}`} 
             fill
             className="object-cover"
@@ -32,12 +39,12 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         <CardContent className="pt-6">
             <div
                 className="prose prose-lg max-w-none dark:prose-invert"
-                dangerouslySetInnerHTML={{ __html: lesson.content }}
+                dangerouslySetInnerHTML={{ __html: lesson.content || "" }}
             />
         </CardContent>
       </Card>
 
-      {lesson.resources.length > 0 && (
+      {lesson.resources && lesson.resources.length > 0 && (
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
@@ -74,8 +81,8 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
         <CardContent>
             <div className="flex items-start gap-4">
                 <Avatar>
-                    <AvatarImage src={user.avatar.imageUrl} />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                    <AvatarImage src={user.avatarUrl} />
+                    <AvatarFallback>{user.name?.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="w-full">
                     <Textarea placeholder="Posez une question sur cette leçon..." />
@@ -88,11 +95,11 @@ export function LessonView({ lesson }: { lesson: Lesson }) {
             {/* Mock comment */}
              <div className="flex items-start gap-4">
                 <Avatar>
-                    <AvatarImage src={users[1].avatar.imageUrl} />
-                    <AvatarFallback>{users[1].name.charAt(0)}</AvatarFallback>
+                    <AvatarImage src={commenter.avatarUrl} />
+                    <AvatarFallback>{commenter.name?.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="w-full">
-                    <p className="font-semibold">{users[1].name}</p>
+                    <p className="font-semibold">{commenter.name}</p>
                     <p className="text-sm text-muted-foreground">Super leçon, très claire ! Juste une question sur le box-model, est-ce que le 'border' est inclus dans la largeur totale de l'élément ?</p>
                 </div>
             </div>
