@@ -19,16 +19,17 @@ import { useEffect, useState } from "react";
 
 
 export default function EditUserPage({ params }: { params: { userId: string } }) {
+  const { userId } = params;
   const firestore = useFirestore();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!firestore) return;
+    if (!firestore || !userId) return;
 
     async function getUser() {
       setLoading(true);
-      const userDocRef = doc(firestore, "users", params.userId);
+      const userDocRef = doc(firestore, "users", userId);
       const userDocSnap = await getDoc(userDocRef);
 
       if (userDocSnap.exists()) {
@@ -38,7 +39,7 @@ export default function EditUserPage({ params }: { params: { userId: string } })
     }
     getUser()
 
-  }, [firestore, params.userId])
+  }, [firestore, userId])
 
 
   if (loading) {

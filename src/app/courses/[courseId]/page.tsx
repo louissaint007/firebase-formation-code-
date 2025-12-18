@@ -16,16 +16,17 @@ export default function CoursePage({
   params: { courseId: string };
   searchParams?: { lesson?: string };
 }) {
+  const { courseId } = params;
   const firestore = useFirestore();
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!firestore) return;
+    if (!firestore || !courseId) return;
 
     async function getCourse() {
       setLoading(true);
-      const courseDocRef = doc(firestore, "courses", params.courseId);
+      const courseDocRef = doc(firestore, "courses", courseId);
       const courseDocSnap = await getDoc(courseDocRef);
     
       if (courseDocSnap.exists()) {
@@ -34,7 +35,7 @@ export default function CoursePage({
       setLoading(false);
     }
     getCourse();
-  }, [firestore, params.courseId]);
+  }, [firestore, courseId]);
 
 
   if (loading) {

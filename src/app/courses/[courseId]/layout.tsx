@@ -39,16 +39,17 @@ export default function CourseLayout({
   children: ReactNode;
   params: { courseId: string };
 }) {
+  const { courseId } = params;
   const firestore = useFirestore();
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!firestore) return;
+    if (!firestore || !courseId) return;
 
     async function getCourse() {
       setLoading(true);
-      const courseDocRef = doc(firestore, "courses", params.courseId);
+      const courseDocRef = doc(firestore, "courses", courseId);
       const courseDocSnap = await getDoc(courseDocRef);
     
       if (courseDocSnap.exists()) {
@@ -58,7 +59,7 @@ export default function CourseLayout({
     }
     getCourse();
 
-  }, [firestore, params.courseId])
+  }, [firestore, courseId])
 
   if (loading) {
     return <div>Chargement du cours...</div>

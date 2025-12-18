@@ -22,17 +22,18 @@ export default function UserProfilePage({
 }: {
   params: { userId: string };
 }) {
+  const { userId } = params;
   const firestore = useFirestore();
   const [user, setUser] = useState<User | null>(null);
   const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!firestore) return;
+    if (!firestore || !userId) return;
 
     async function getUserData() {
       setLoading(true);
-      const userDocRef = doc(firestore, "users", params.userId);
+      const userDocRef = doc(firestore, "users", userId);
       const userDocSnap = await getDoc(userDocRef);
 
       if (!userDocSnap.exists()) {
@@ -56,7 +57,7 @@ export default function UserProfilePage({
     
     getUserData();
 
-  }, [firestore, params.userId])
+  }, [firestore, userId])
 
 
   if (loading) {
