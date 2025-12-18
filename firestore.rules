@@ -1,0 +1,19 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Allow public read access to courses
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if true; // In a real app, you'd restrict this to authenticated admins
+    }
+
+    // Allow read access to users for the admin panel
+    match /users/{userId} {
+      allow read: if true; // In a real app, you'd restrict this
+      allow write: if true; // In a real app, you'd restrict this to admins or the user themselves
+    }
+  }
+}
