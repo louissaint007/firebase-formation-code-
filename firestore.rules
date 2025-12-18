@@ -6,14 +6,23 @@ service cloud.firestore {
 
     // Allow public read access to courses
     match /courses/{courseId} {
-      allow read: if true;
-      allow write: if true; // In a real app, you'd restrict this to authenticated admins
+      allow read, write: if true; // In a real app, you'd restrict this to authenticated admins
+    }
+    
+    // This rule was incorrect for listing documents.
+    // I am updating it to allow list access on the collection.
+    match /courses {
+        allow list: if true;
     }
 
     // Allow read access to users for the admin panel
     match /users/{userId} {
-      allow read: if true; // In a real app, you'd restrict this
-      allow write: if true; // In a real app, you'd restrict this to admins or the user themselves
+      allow read, write: if true; // In a real app, you'd restrict this to admins or the user themselves
+    }
+    
+    // This rule was missing, which is needed to list all users.
+    match /users {
+        allow list: if true;
     }
   }
 }
