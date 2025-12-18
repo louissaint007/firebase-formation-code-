@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Mail, Phone, BookOpenCheck, ArrowLeft } from "lucide-react";
+import { Mail, Phone, BookOpenCheck, ArrowLeft, Pencil } from "lucide-react";
 
 export default function UserProfilePage({
   params,
@@ -38,7 +38,19 @@ export default function UserProfilePage({
       <div className="grid gap-8 md:grid-cols-3">
         <div className="md:col-span-1">
           <Card>
-            <CardContent className="pt-6 text-center">
+            <CardHeader className="flex flex-row items-start justify-between">
+                <div>
+                    <CardTitle>Profil</CardTitle>
+                    <CardDescription>Informations de l'utilisateur</CardDescription>
+                </div>
+                 <Button asChild variant="outline" size="icon">
+                  <Link href={`/admin/users/${user.id}/edit`}>
+                    <Pencil className="h-4 w-4" />
+                    <span className="sr-only">Modifier</span>
+                  </Link>
+                </Button>
+            </CardHeader>
+            <CardContent className="text-center">
               <Avatar className="mx-auto h-24 w-24">
                 <AvatarImage src={user.avatar.imageUrl} alt={user.name} />
                 <AvatarFallback className="text-3xl">
@@ -46,20 +58,17 @@ export default function UserProfilePage({
                 </AvatarFallback>
               </Avatar>
               <h2 className="mt-4 text-2xl font-bold">{user.name}</h2>
-              <div className="mt-4 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground">ID: {user.id}</p>
+              <div className="mt-6 flex flex-col items-start gap-3 text-left text-sm">
+                <div className="flex items-center gap-3 text-muted-foreground">
                   <Mail className="h-4 w-4" />
-                  <span>{user.email}</span>
+                  <a href={`mailto:${user.email}`} className="truncate hover:underline">{user.email}</a>
                 </div>
-                {/* Placeholder for phone number */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3 text-muted-foreground">
                     <Phone className="h-4 w-4" />
                     <span>Non fourni</span>
                 </div>
               </div>
-              <Button className="mt-6 w-full" asChild>
-                  <Link href={`/admin/users/${user.id}/edit`}>Modifier le profil</Link>
-              </Button>
             </CardContent>
           </Card>
         </div>
@@ -90,9 +99,10 @@ export default function UserProfilePage({
                   ))}
                 </ul>
               ) : (
-                <p className="text-muted-foreground">
-                  Cet utilisateur n'est inscrit à aucune formation.
-                </p>
+                <div className="text-center text-muted-foreground py-8">
+                  <p>Cet utilisateur n'est inscrit à aucune formation.</p>
+                   <Button variant="secondary" className="mt-4">Inscrire à une formation</Button>
+                </div>
               )}
             </CardContent>
           </Card>
