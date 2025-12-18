@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -8,16 +9,159 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function SettingsPage() {
   return (
     <div>
-      <h1 className="font-headline text-3xl font-bold">Paramètres du Site</h1>
+      <h1 className="font-headline text-3xl font-bold">Paramètres</h1>
       <p className="mt-2 text-muted-foreground">
-        Gérez l'apparence et les informations générales de votre plateforme.
+        Gérez les informations générales, l'apparence et la configuration de votre plateforme.
       </p>
 
       <div className="mt-8 grid gap-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Informations Générales</CardTitle>
+            <CardDescription>
+              Modifiez le nom, le slogan et l'identité visuelle de votre site.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="site-name">Nom de la plateforme</Label>
+                <Input id="site-name" defaultValue="Lakou Online" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="site-slogan">Slogan / Phrase d’accroche</Label>
+                <Input id="site-slogan" defaultValue="Débloquez votre potentiel. Apprenez une nouvelle compétence." />
+              </div>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="site-logo">Logo</Label>
+                  <Input id="site-logo" type="file" />
+                  <p className="text-xs text-muted-foreground">
+                    La fonctionnalité d'upload n'est pas encore active.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="site-favicon">Icône du site (Favicon)</Label>
+                  <Input id="site-favicon" type="file" />
+                  <p className="text-xs text-muted-foreground">
+                    La fonctionnalité d'upload n'est pas encore active.
+                  </p>
+                </div>
+              </div>
+              <Button type="submit">Enregistrer les informations</Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Coordonnées</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-6">
+               <div className="space-y-2">
+                  <Label htmlFor="site-email">Adresse email officielle</Label>
+                  <Input id="site-email" type="email" placeholder="contact@example.com" />
+                </div>
+               <div className="space-y-2">
+                  <Label htmlFor="site-whatsapp">Numéro WhatsApp / Contact</Label>
+                  <Input id="site-whatsapp" type="tel" placeholder="+509 XX XX XX XX" />
+                </div>
+                 <Button type="submit">Enregistrer les coordonnées</Button>
+            </form>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle>Réseaux Sociaux</CardTitle>
+            <CardDescription>
+              Ajoutez les liens vers vos profils de réseaux sociaux.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="social-facebook">Facebook</Label>
+                <Input id="social-facebook" placeholder="https://facebook.com/votrepage" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="social-instagram">Instagram</Label>
+                <Input id="social-instagram" placeholder="https://instagram.com/votrecompte" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="social-tiktok">TikTok</Label>
+                <Input id="social-tiktok" placeholder="https://tiktok.com/@votrecompte" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="social-youtube">YouTube</Label>
+                <Input id="social-youtube" placeholder="https://youtube.com/c/votrechaine" />
+              </div>
+              <Button type="submit">Enregistrer les réseaux sociaux</Button>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Configuration du Site</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-6">
+               <div className="space-y-2">
+                  <Label htmlFor="site-language">Langue principale du site</Label>
+                   <Select defaultValue="fr">
+                    <SelectTrigger id="site-language">
+                      <SelectValue placeholder="Choisir une langue" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fr">Français</SelectItem>
+                      <SelectItem value="en">English</SelectItem>
+                      <SelectItem value="ht">Kreyòl Ayisyen</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+               <div className="space-y-2">
+                  <Label htmlFor="site-timezone">Fuseau horaire</Label>
+                  <Select defaultValue="utc-5">
+                    <SelectTrigger id="site-timezone">
+                      <SelectValue placeholder="Choisir un fuseau horaire" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="utc-5">UTC-5 (Heure de l'Est)</SelectItem>
+                      <SelectItem value="utc-4">UTC-4 (Heure de l'Atlantique)</SelectItem>
+                      <SelectItem value="utc-0">UTC (Temps Universel Coordonné)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              <div className="flex items-center justify-between rounded-lg border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="maintenance-mode" className="text-base">
+                    Mode maintenance
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Désactivez l'accès public au site temporairement.
+                  </p>
+                </div>
+                <Switch id="maintenance-mode" />
+              </div>
+              <Button type="submit">Enregistrer la configuration</Button>
+            </form>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Apparence et Thème</CardTitle>
@@ -55,38 +199,9 @@ export default function SettingsPage() {
             </form>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Informations du Site</CardTitle>
-            <CardDescription>
-              Modifiez le nom et les textes principaux de la page d'accueil.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form className="space-y-6">
-               <div className="space-y-2">
-                  <Label htmlFor="site-title">Titre du site (Logo)</Label>
-                  <Input id="site-title" defaultValue="Lakou Online" />
-                </div>
-               <div className="space-y-2">
-                  <Label htmlFor="hero-title">Titre de la section Héros</Label>
-                  <Input id="hero-title" defaultValue="Débloquez votre potentiel. Apprenez une nouvelle compétence." />
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="hero-subtitle">Sous-titre de la section Héros</Label>
-                  <textarea
-                    id="hero-subtitle"
-                    className="w-full rounded-md border border-input bg-background p-2 text-sm"
-                    defaultValue="Nos formations en ligne sont conçues pour vous donner les compétences pratiques dont vous avez besoin pour réussir, que vous soyez en Haïti ou ailleurs."
-                    rows={3}
-                  />
-                </div>
-              <Button type="submit">Enregistrer les informations</Button>
-            </form>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
 }
+
+    
