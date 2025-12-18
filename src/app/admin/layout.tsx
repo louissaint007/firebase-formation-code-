@@ -68,7 +68,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Paramètres">
-                  <Link href="#">
+                  <Link href="/admin/settings">
                     <Settings />
                     <span>Paramètres</span>
                   </Link>
