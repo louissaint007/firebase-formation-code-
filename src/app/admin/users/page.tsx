@@ -1,3 +1,4 @@
+"use client"
 import { collection, getDocs } from "firebase/firestore";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
@@ -12,28 +13,32 @@ import {
 import { Button } from "@/components/ui/button";
 import { UserDataTable } from "@/components/admin/user-data-table";
 import { userColumns } from "@/components/admin/user-columns";
-import { initializeFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import type { User } from "@/lib/types";
+import { useEffect, useState } from "react";
 
 
-async function getUsers(): Promise<User[]> {
-  const { firestore } = initializeFirebase();
-  if (!firestore) {
-    console.error("Firestore is not initialized.");
-    return [];
-  }
-  const usersCollection = collection(firestore, "users");
-  const querySnapshot = await getDocs(usersCollection);
-  
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as User[];
-}
+export default function AdminUsersPage() {
+  const firestore = useFirestore();
+  const [users, setUsers] = useState<User[]>([])
 
-
-export default async function AdminUsersPage() {
-  const users = await getUsers();
+  useEffect(() => {
+    async function getUsers() {
+      if (!firestore) {
+        console.error("Firestore is not initialized.");
+        return;
+      }
+      const usersCollection = collection(firestore, "users");
+      const querySnapshot = await getDocs(usersCollection);
+      
+      const usersData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as User[];
+      setUsers(usersData);
+    }
+    getUsers();
+  },[firestore])
   
   return (
     <Card>

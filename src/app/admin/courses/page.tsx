@@ -1,3 +1,4 @@
+"use client"
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
@@ -5,27 +6,33 @@ import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { CourseDataTable } from "@/components/admin/course-data-table";
 import { courseColumns } from "@/components/admin/course-columns";
-import { initializeFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import type { Course } from "@/lib/types";
+import { useEffect, useState } from "react";
 
-async function getCourses(): Promise<Course[]> {
-  const { firestore } = initializeFirebase();
-  if (!firestore) {
-    console.error("Firestore is not initialized.");
-    return [];
-  }
-  const coursesCollection = collection(firestore, "courses");
-  const querySnapshot = await getDocs(query(coursesCollection, orderBy("createdAt", "desc")));
+
+export default function AdminCoursesPage() {
+  const firestore = useFirestore();
+  const [courses, setCourses] = useState<Course[]>([]);
   
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Course[];
-}
+  useEffect(() => {
+    async function getCourses() {
+      if (!firestore) {
+        console.error("Firestore is not initialized.");
+        return;
+      }
+      const coursesCollection = collection(firestore, "courses");
+      const querySnapshot = await getDocs(query(coursesCollection, orderBy("createdAt", "desc")));
+      
+      const courseData = querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      })) as Course[];
+      setCourses(courseData);
+    }
+    getCourses()
+  }, [firestore])
 
-
-export default async function AdminCoursesPage() {
-  const courses = await getCourses();
 
   return (
     <div>

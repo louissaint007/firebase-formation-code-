@@ -1,12 +1,13 @@
-
+"use client"
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ChevronLeft,
   BookCopy,
 } from "lucide-react";
-import { doc, getDoc, collection, getDocs } from "firebase/firestore";
-import { initializeFirebase } from "@/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 import type { Course } from "@/lib/types";
 
 import {
@@ -30,27 +31,38 @@ import {
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-async function getCourse(courseId: string): Promise<Course | null> {
-    const { firestore } = initializeFirebase();
-    if (!firestore) return null;
-  
-    const courseDocRef = doc(firestore, "courses", courseId);
-    const courseDocSnap = await getDoc(courseDocRef);
-  
-    if (courseDocSnap.exists()) {
-      return { id: courseDocSnap.id, ...courseDocSnap.data() } as Course;
-    }
-    return null;
-  }
 
-export default async function CourseLayout({
+export default function CourseLayout({
   children,
   params,
 }: {
   children: ReactNode;
   params: { courseId: string };
 }) {
-  const course = await getCourse(params.courseId);
+  const firestore = useFirestore();
+  const [course, setCourse] = useState<Course | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    async function getCourse() {
+      setLoading(true);
+      const courseDocRef = doc(firestore, "courses", params.courseId);
+      const courseDocSnap = await getDoc(courseDocRef);
+    
+      if (courseDocSnap.exists()) {
+        setCourse({ id: courseDocSnap.id, ...courseDocSnap.data() } as Course);
+      }
+      setLoading(false);
+    }
+    getCourse();
+
+  }, [firestore, params.courseId])
+
+  if (loading) {
+    return <div>Chargement du cours...</div>
+  }
 
   if (!course) {
     notFound();

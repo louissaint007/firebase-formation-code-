@@ -1,3 +1,4 @@
+"use client"
 import { notFound } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
 
@@ -12,25 +13,37 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { UserEditForm } from "@/components/admin/user-edit-form";
-import { initializeFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import type { User } from "@/lib/types";
+import { useEffect, useState } from "react";
 
 
-async function getUser(userId: string): Promise<User | null> {
-    const { firestore } = initializeFirebase();
-    if (!firestore) return null;
-  
-    const userDocRef = doc(firestore, "users", userId);
-    const userDocSnap = await getDoc(userDocRef);
-  
-    if (userDocSnap.exists()) {
-      return { id: userDocSnap.id, ...userDocSnap.data() } as User;
+export default function EditUserPage({ params }: { params: { userId: string } }) {
+  const firestore = useFirestore();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    async function getUser() {
+      setLoading(true);
+      const userDocRef = doc(firestore, "users", params.userId);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (userDocSnap.exists()) {
+        setUser({ id: userDocSnap.id, ...userDocSnap.data() } as User);
+      }
+      setLoading(false);
     }
-    return null;
-  }
+    getUser()
 
-export default async function EditUserPage({ params }: { params: { userId: string } }) {
-  const user = await getUser(params.userId);
+  }, [firestore, params.userId])
+
+
+  if (loading) {
+    return <div>Chargement...</div>
+  }
 
   if (!user) {
     notFound();

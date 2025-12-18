@@ -1,35 +1,46 @@
-
+"use client"
 import { notFound } from "next/navigation";
 import { LessonView } from "@/components/course/lesson-view";
-import type { Course, Lesson, Module } from "@/lib/types";
+import type { Course, Lesson } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { initializeFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import { doc, getDoc } from "firebase/firestore";
+import { useEffect, useState } from "react";
 
-async function getCourse(courseId: string): Promise<Course | null> {
-  const { firestore } = initializeFirebase();
-  if (!firestore) return null;
-
-  const courseDocRef = doc(firestore, "courses", courseId);
-  const courseDocSnap = await getDoc(courseDocRef);
-
-  if (courseDocSnap.exists()) {
-    return { id: courseDocSnap.id, ...courseDocSnap.data() } as Course;
-  }
-  return null;
-}
-
-
-export default async function CoursePage({
+export default function CoursePage({
   params,
   searchParams,
 }: {
   params: { courseId: string };
   searchParams?: { lesson?: string };
 }) {
-  const course = await getCourse(params.courseId);
+  const firestore = useFirestore();
+  const [course, setCourse] = useState<Course | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    async function getCourse() {
+      setLoading(true);
+      const courseDocRef = doc(firestore, "courses", params.courseId);
+      const courseDocSnap = await getDoc(courseDocRef);
+    
+      if (courseDocSnap.exists()) {
+        setCourse({ id: courseDocSnap.id, ...courseDocSnap.data() } as Course);
+      }
+      setLoading(false);
+    }
+    getCourse();
+  }, [firestore, params.courseId]);
+
+
+  if (loading) {
+    return <div>Chargement...</div>
+  }
+
   if (!course) {
     notFound();
   }

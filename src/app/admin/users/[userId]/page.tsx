@@ -1,3 +1,4 @@
+"use client"
 import { notFound } from "next/navigation";
 import { doc, getDoc, collection, getDocs } from "firebase/firestore";
 
@@ -12,47 +13,59 @@ import {
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Mail, Phone, BookOpenCheck, ArrowLeft, Pencil } from "lucide-react";
-import { initializeFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import type { User, Course } from "@/lib/types";
+import { useEffect, useState } from "react";
 
-async function getUser(userId: string): Promise<User | null> {
-  const { firestore } = initializeFirebase();
-  if (!firestore) return null;
-
-  const userDocRef = doc(firestore, "users", userId);
-  const userDocSnap = await getDoc(userDocRef);
-
-  if (userDocSnap.exists()) {
-    return { id: userDocSnap.id, ...userDocSnap.data() } as User;
-  }
-  return null;
-}
-
-async function getEnrolledCourses(courseIds: string[]): Promise<Course[]> {
-  const { firestore } = initializeFirebase();
-  if (!firestore || courseIds.length === 0) return [];
-  
-  // This is inefficient as it fetches all courses.
-  // In a real app, you would fetch only the courses with the given IDs.
-  // Example: const q = query(collection(firestore, "courses"), where(documentId(), 'in', courseIds));
-  const coursesSnapshot = await getDocs(collection(firestore, "courses"));
-  const allCourses = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Course[];
-
-  return allCourses.filter(course => courseIds.includes(course.id));
-}
-
-export default async function UserProfilePage({
+export default function UserProfilePage({
   params,
 }: {
   params: { userId: string };
 }) {
-  const user = await getUser(params.userId);
+  const firestore = useFirestore();
+  const [user, setUser] = useState<User | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!firestore) return;
+
+    async function getUserData() {
+      setLoading(true);
+      const userDocRef = doc(firestore, "users", params.userId);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!userDocSnap.exists()) {
+        setLoading(false);
+        return;
+      }
+      const userData = { id: userDocSnap.id, ...userDocSnap.data() } as User;
+      setUser(userData);
+      
+      if (userData.enrolledCourseIds && userData.enrolledCourseIds.length > 0) {
+        // This is inefficient as it fetches all courses.
+        // In a real app, you would fetch only the courses with the given IDs.
+        // Example: const q = query(collection(firestore, "courses"), where(documentId(), 'in', courseIds));
+        const coursesSnapshot = await getDocs(collection(firestore, "courses"));
+        const allCourses = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Course[];
+        const userCourses = allCourses.filter(course => userData.enrolledCourseIds.includes(course.id));
+        setEnrolledCourses(userCourses);
+      }
+      setLoading(false);
+    }
+    
+    getUserData();
+
+  }, [firestore, params.userId])
+
+
+  if (loading) {
+    return <div>Chargement du profil...</div>
+  }
 
   if (!user) {
     notFound();
   }
-
-  const enrolledCourses = await getEnrolledCourses(user.enrolledCourseIds || []);
 
   return (
     <div>

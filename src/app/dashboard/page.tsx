@@ -1,36 +1,41 @@
+"use client"
 
 import { CourseProgressCard } from "@/components/dashboard/course-progress-card";
 import { SuggestedCourses } from "@/components/dashboard/suggested-courses";
-import { initializeFirebase } from "@/firebase";
+import { useFirestore } from "@/firebase";
 import { collection, getDocs } from "firebase/firestore";
 import type { Course, User } from "@/lib/types";
+import { useEffect, useState } from "react";
 
-// This is a temporary solution. In a real app, you'd fetch this based on the logged-in user.
-async function getDashboardData() {
-  const { firestore } = initializeFirebase();
-  if (!firestore) {
-    return { user: null, enrolledCourses: [] };
-  }
+export default function DashboardPage() {
+  const firestore = useFirestore();
+  const [user, setUser] = useState<User | null>(null);
+  const [enrolledCourses, setEnrolledCourses] = useState<Course[]>([]);
 
-  // Fetch all courses
-  const coursesSnapshot = await getDocs(collection(firestore, "courses"));
-  const allCourses = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Course[];
+  useEffect(() => {
+    async function getDashboardData() {
+      if (!firestore) {
+        return;
+      }
 
-  // Fetch all users and pick the first one as a mock
-  const usersSnapshot = await getDocs(collection(firestore, "users"));
-  if (usersSnapshot.empty) {
-    return { user: null, enrolledCourses: [] };
-  }
-  const user = { id: usersSnapshot.docs[0].id, ...usersSnapshot.docs[0].data() } as User;
+      // Fetch all courses
+      const coursesSnapshot = await getDocs(collection(firestore, "courses"));
+      const allCourses = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Course[];
 
-  const enrolledCourses = allCourses.filter(course => user.enrolledCourseIds?.includes(course.id));
+      // Fetch all users and pick the first one as a mock
+      const usersSnapshot = await getDocs(collection(firestore, "users"));
+      if (usersSnapshot.empty) {
+        return;
+      }
+      const userData = { id: usersSnapshot.docs[0].id, ...usersSnapshot.docs[0].data() } as User;
+      setUser(userData);
 
-  return { user, enrolledCourses };
-}
+      const enrolledCourseData = allCourses.filter(course => userData.enrolledCourseIds?.includes(course.id));
+      setEnrolledCourses(enrolledCourseData);
+    }
 
-
-export default async function DashboardPage() {
-  const { user, enrolledCourses } = await getDashboardData();
+    getDashboardData();
+  }, [firestore]);
   
   if (!user) {
     return (
@@ -39,7 +44,7 @@ export default async function DashboardPage() {
                 Bienvenue !
             </h1>
             <p className="mt-2 text-muted-foreground">
-                Aucun utilisateur trouvé. Veuillez peupler votre base de données.
+                Chargement des données...
             </p>
         </div>
     )

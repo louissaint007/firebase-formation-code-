@@ -1,9 +1,11 @@
+'use client';
 import { getApps, initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 import { firebaseConfig } from './config';
 
+// This function is intended to be used in a client component.
 export function initializeFirebase() {
   const apps = getApps();
   const app = apps.length ? apps[0] : initializeApp(firebaseConfig);
