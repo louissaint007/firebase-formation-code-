@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { PlusCircle, Trash2 } from "lucide-react";
@@ -199,6 +199,10 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
         control,
         name: `modules.${moduleIndex}.lessons`,
     });
+    
+    const { formState: { errors } } = useFormContext();
+    const moduleErrors = errors.modules as any;
+
 
     return (
         <div className="space-y-4 pl-6 border-l">
@@ -247,9 +251,9 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
                     name={`modules.${moduleIndex}.lessons`}
                     render={() => (
                         <FormItem>
-                            {form.formState.errors.modules?.[moduleIndex]?.lessons && (
+                            {moduleErrors?.[moduleIndex]?.lessons?.root && (
                                <p className="text-sm font-medium text-destructive">
-                                 {form.formState.errors.modules?.[moduleIndex]?.lessons?.message}
+                                 {moduleErrors?.[moduleIndex]?.lessons?.root.message}
                                </p>
                             )}
                         </FormItem>
