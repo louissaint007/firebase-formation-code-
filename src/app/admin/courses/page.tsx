@@ -1,6 +1,6 @@
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
-import { collection, getDocs, orderBy } from "firebase/firestore";
+import { collection, getDocs, orderBy, query } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import { CourseDataTable } from "@/components/admin/course-data-table";
@@ -32,7 +32,7 @@ export default async function AdminCoursesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold">Gérer les Formations</h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="text-muted-foreground">
             Ajoutez, modifiez ou supprimez des formations sur la plateforme.
           </p>
         </div>

@@ -36,5 +36,21 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
-// Static users have been removed and will be fetched from Firestore.
-export const users: User[] = [];
+// Add some initial users to be added to firestore.
+// In a real app this would be handled by a proper seeding script or user registration.
+export const users: User[] = [
+    {
+        id: "user-1",
+        name: "Alice Johnson",
+        email: "alice.j@example.com",
+        enrolledCourseIds: [],
+        isBlocked: false,
+    },
+    {
+        id: "user-2",
+        name: "Bob Williams",
+        email: "bob.w@example.com",
+        enrolledCourseIds: [],
+        isBlocked: false,
+    }
+];
