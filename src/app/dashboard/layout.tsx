@@ -59,14 +59,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <SidebarFooter>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Paramètres">
-                  <Link href="#">
-                    <Settings />
-                    <span>Paramètres</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Déconnexion">
                   <Link href="/">
                     <LogOut />
