@@ -3,7 +3,7 @@
 import { useForm, useFieldArray, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { PlusCircle, Trash2 } from "lucide-react";
+import { PlusCircle, Trash2, Link, File as FileIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,12 +18,30 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+
+const resourceSchema = z.object({
+  name: z.string().min(2, "Le nom de la ressource est requis."),
+  type: z.enum(["link", "file"]),
+  url: z.string().optional(), // URL for links
+  file: z.any().optional(), // File for uploads
+}).refine(data => {
+    if (data.type === 'link') return !!data.url;
+    if (data.type === 'file') return !!data.file;
+    return false;
+}, {
+    message: "Veuillez fournir une URL pour un lien ou un fichier pour un fichier.",
+    path: ["url"], // you can specify a path to show the error
+});
+
 
 const lessonSchema = z.object({
   title: z.string().min(2, "Le titre de la leçon est requis."),
-  videoUrl: z.string().url("Veuillez entrer une URL de vidéo valide."),
+  video: z.any().optional(), // Changed from videoUrl
+  resources: z.array(resourceSchema).optional(),
 });
+
 
 const moduleSchema = z.object({
   title: z.string().min(2, "Le titre du module est requis."),
@@ -59,7 +77,7 @@ export function CourseForm() {
 
   function onSubmit(values: CourseFormValues) {
     console.log(values);
-    // Ici, vous enverriez les données à votre API backend.
+    // Here you would handle the form submission, including file uploads.
   }
 
   return (
@@ -200,15 +218,14 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
         name: `modules.${moduleIndex}.lessons`,
     });
     
-    const { formState: { errors } } = useFormContext();
+    const { formState: { errors }, register } = useFormContext();
     const moduleErrors = errors.modules as any;
-
 
     return (
         <div className="space-y-4 pl-6 border-l">
             <h4 className="font-semibold">Leçons</h4>
             {fields.map((lessonField, lessonIndex) => (
-                <div key={lessonField.id} className="p-3 bg-muted/50 rounded-md relative space-y-2">
+                <div key={lessonField.id} className="p-3 bg-muted/50 rounded-md relative space-y-4">
                     <Button
                         type="button"
                         variant="ghost"
@@ -233,17 +250,22 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
                     />
                     <FormField
                         control={control}
-                        name={`modules.${moduleIndex}.lessons.${lessonIndex}.videoUrl`}
+                        name={`modules.${moduleIndex}.lessons.${lessonIndex}.video`}
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="text-xs">URL Vidéo</FormLabel>
+                                <FormLabel className="text-xs">Vidéo de la leçon</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="https://youtube.com/..." {...field} />
+                                    <Input 
+                                      type="file" 
+                                      accept="video/*" 
+                                      onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : null)}
+                                    />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
+                    <ResourceFields control={control} moduleIndex={moduleIndex} lessonIndex={lessonIndex} />
                 </div>
             ))}
              <FormField
@@ -263,11 +285,121 @@ function LessonFields({ control, moduleIndex }: { control: any, moduleIndex: num
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => append({ title: "", videoUrl: "" })}
+                onClick={() => append({ title: "", resources: [] })}
             >
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Ajouter une leçon
             </Button>
         </div>
     )
+}
+
+function ResourceFields({ control, moduleIndex, lessonIndex }: { control: any, moduleIndex: number, lessonIndex: number }) {
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `modules.${moduleIndex}.lessons.${lessonIndex}.resources`,
+  });
+
+  const { watch } = useFormContext();
+
+  return (
+    <div className="space-y-3 pt-3 border-t">
+        <h5 className="text-sm font-medium">Ressources</h5>
+        {fields.map((resourceField, resourceIndex) => {
+          const resourceType = watch(`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.type`);
+          return (
+            <div key={resourceField.id} className="p-3 bg-background/50 rounded-md relative space-y-2 border">
+               <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute -top-2 -right-2 h-6 w-6 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
+                  onClick={() => remove(resourceIndex)}
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormField
+                        control={control}
+                        name={`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.name`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-xs">Nom</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="Ex: PDF du chapitre" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={control}
+                        name={`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.type`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-xs">Type</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Choisir un type" />
+                                        </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="link"><Link className="mr-2 h-4 w-4" />Lien</SelectItem>
+                                        <SelectItem value="file"><FileIcon className="mr-2 h-4 w-4" />Fichier</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                {resourceType === 'link' && (
+                     <FormField
+                        control={control}
+                        name={`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.url`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-xs">URL</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="https://example.com" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
+                {resourceType === 'file' && (
+                     <FormField
+                        control={control}
+                        name={`modules.${moduleIndex}.lessons.${lessonIndex}.resources.${resourceIndex}.file`}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="text-xs">Fichier</FormLabel>
+                                <FormControl>
+                                   <Input 
+                                      type="file" 
+                                      accept=".pdf,.zip,.doc,.docx"
+                                      onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : null)}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
+            </div>
+          )
+        })}
+         <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => append({ name: "", type: "link" })}
+        >
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Ajouter une ressource
+        </Button>
+    </div>
+  )
 }
