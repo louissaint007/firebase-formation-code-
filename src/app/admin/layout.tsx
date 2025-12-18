@@ -8,6 +8,7 @@ import {
   Bell,
   LayoutDashboard,
   LogOut,
+  Database,
 } from "lucide-react";
 
 import {
@@ -60,6 +61,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   <Link href="/admin/users">
                     <Users />
                     <span>Utilisateurs</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Bases de données">
+                  <Link href="/admin/databases">
+                    <Database />
+                    <span>Bases de données</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
