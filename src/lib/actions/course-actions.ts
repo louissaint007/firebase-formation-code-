@@ -1,17 +1,16 @@
+
 "use server";
 
 import { revalidatePath } from "next/cache";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { initializeFirebase } from "@/firebase";
 
-// Initialize Firebase outside of the function to avoid re-initialization on every call
-const { firestore } = initializeFirebase();
-
 // This is a simplified version. In a real app, you'd have more complex data transformation.
 // Also, file uploads are not handled here and would require a service like Firebase Storage.
 export async function saveCourse(courseData: any) {
+  const { firestore } = initializeFirebase();
   if (!firestore) {
-    throw new Error("Firestore is not initialized.");
+    throw new Error("Firestore is not initialized. Check your Firebase configuration.");
   }
   
   try {
