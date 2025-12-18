@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { users } from "@/lib/data";
+import { doc, getDoc } from "firebase/firestore";
+
 import {
   Card,
   CardContent,
@@ -11,10 +12,25 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { UserEditForm } from "@/components/admin/user-edit-form";
+import { initializeFirebase } from "@/firebase";
+import type { User } from "@/lib/types";
 
 
-export default function EditUserPage({ params }: { params: { userId: string } }) {
-  const user = users.find((u) => u.id === params.userId);
+async function getUser(userId: string): Promise<User | null> {
+    const { firestore } = initializeFirebase();
+    if (!firestore) return null;
+  
+    const userDocRef = doc(firestore, "users", userId);
+    const userDocSnap = await getDoc(userDocRef);
+  
+    if (userDocSnap.exists()) {
+      return { id: userDocSnap.id, ...userDocSnap.data() } as User;
+    }
+    return null;
+  }
+
+export default async function EditUserPage({ params }: { params: { userId: string } }) {
+  const user = await getUser(params.userId);
 
   if (!user) {
     notFound();
@@ -23,9 +39,9 @@ export default function EditUserPage({ params }: { params: { userId: string } })
   return (
     <div>
       <Button asChild variant="outline" className="mb-4">
-        <Link href={`/admin/users/${user.id}`}>
+        <Link href={`/admin/users`}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Retour au profil
+          Retour aux utilisateurs
         </Link>
       </Button>
       <Card>

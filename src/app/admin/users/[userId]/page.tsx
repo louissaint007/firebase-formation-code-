@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { users, courses } from "@/lib/data";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Card,
@@ -11,21 +12,47 @@ import {
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Mail, Phone, BookOpenCheck, ArrowLeft, Pencil } from "lucide-react";
+import { initializeFirebase } from "@/firebase";
+import type { User, Course } from "@/lib/types";
 
-export default function UserProfilePage({
+async function getUser(userId: string): Promise<User | null> {
+  const { firestore } = initializeFirebase();
+  if (!firestore) return null;
+
+  const userDocRef = doc(firestore, "users", userId);
+  const userDocSnap = await getDoc(userDocRef);
+
+  if (userDocSnap.exists()) {
+    return { id: userDocSnap.id, ...userDocSnap.data() } as User;
+  }
+  return null;
+}
+
+async function getEnrolledCourses(courseIds: string[]): Promise<Course[]> {
+  const { firestore } = initializeFirebase();
+  if (!firestore || courseIds.length === 0) return [];
+  
+  // This is inefficient as it fetches all courses.
+  // In a real app, you would fetch only the courses with the given IDs.
+  // Example: const q = query(collection(firestore, "courses"), where(documentId(), 'in', courseIds));
+  const coursesSnapshot = await getDocs(collection(firestore, "courses"));
+  const allCourses = coursesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Course[];
+
+  return allCourses.filter(course => courseIds.includes(course.id));
+}
+
+export default async function UserProfilePage({
   params,
 }: {
   params: { userId: string };
 }) {
-  const user = users.find((u) => u.id === params.userId);
+  const user = await getUser(params.userId);
 
   if (!user) {
     notFound();
   }
 
-  const enrolledCourses = courses.filter((course) =>
-    user.courses.includes(course.id)
-  );
+  const enrolledCourses = await getEnrolledCourses(user.enrolledCourseIds || []);
 
   return (
     <div>
@@ -52,7 +79,7 @@ export default function UserProfilePage({
             </CardHeader>
             <CardContent className="text-center">
               <Avatar className="mx-auto h-24 w-24">
-                <AvatarImage src={user.avatar.imageUrl} alt={user.name} />
+                <AvatarImage src={user.avatarUrl} alt={user.name} />
                 <AvatarFallback className="text-3xl">
                   {user.name.charAt(0)}
                 </AvatarFallback>
@@ -92,7 +119,7 @@ export default function UserProfilePage({
                     >
                       <div>
                         <p className="font-semibold">{course.title}</p>
-                        <p className="text-sm text-muted-foreground">{course.description}</p>
+                        <p className="text-sm text-muted-foreground line-clamp-2">{course.description}</p>
                       </div>
                       <Button variant="outline" size="sm">Gérer l'accès</Button>
                     </li>

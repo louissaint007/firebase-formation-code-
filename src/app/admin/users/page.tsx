@@ -1,3 +1,4 @@
+import { collection, getDocs, orderBy } from "firebase/firestore";
 
 import {
   Card,
@@ -8,9 +9,29 @@ import {
 } from "@/components/ui/card";
 import { UserDataTable } from "@/components/admin/user-data-table";
 import { userColumns } from "@/components/admin/user-columns";
-import { users } from "@/lib/data";
+import { initializeFirebase } from "@/firebase";
+import type { User } from "@/lib/types";
 
-export default function AdminUsersPage() {
+
+async function getUsers(): Promise<User[]> {
+  const { firestore } = initializeFirebase();
+  if (!firestore) {
+    console.error("Firestore is not initialized.");
+    return [];
+  }
+  const usersCollection = collection(firestore, "users");
+  const querySnapshot = await getDocs(usersCollection);
+  
+  return querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data(),
+  })) as User[];
+}
+
+
+export default async function AdminUsersPage() {
+  const users = await getUsers();
+  
   return (
     <Card>
       <CardHeader>

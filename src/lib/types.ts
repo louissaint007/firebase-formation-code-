@@ -4,8 +4,9 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  avatar: ImagePlaceholder;
-  courses: string[]; // array of course IDs
+  avatarUrl?: string; // Was avatar
+  enrolledCourseIds: string[]; // was courses
+  isBlocked?: boolean;
 };
 
 export type Resource = {
@@ -33,9 +34,10 @@ export type Course = {
   description: string;
   longDescription: string;
   targetAudience: string;
-  learningOutcomes: string[];
-  thumbnail: ImagePlaceholder;
+  learningOutcomes?: string[]; // Made optional
+  thumbnail?: ImagePlaceholder; // Made optional
   modules: Module[];
+  createdAt?: any; // To accommodate serverTimestamp
 };
 
 export type Testimonial = {

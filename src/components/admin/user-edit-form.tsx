@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { Switch } from "@/components/ui/switch";
+import { updateUser } from "@/lib/actions/user-actions";
 
 const userEditFormSchema = z.object({
   name: z.string().min(2, "Le nom doit contenir au moins 2 caractères."),
@@ -41,21 +42,19 @@ export function UserEditForm({ user }: UserEditFormProps) {
     defaultValues: {
       name: user.name || "",
       email: user.email || "",
-      isBlocked: false, // Placeholder, you would fetch this from user data
+      isBlocked: user.isBlocked || false,
     },
   });
 
   async function onSubmit(values: UserFormValues) {
     try {
-      // Here you would typically call an action to update the user in your database.
-      // e.g., await updateUser(user.id, values);
-      console.log("Updated user data:", values);
-
+      await updateUser(user.id, values);
       toast({
         title: "Profil mis à jour !",
         description: `Les informations de ${values.name} ont été enregistrées.`,
       });
-      router.push(`/admin/users/${user.id}`);
+      router.push(`/admin/users`);
+      router.refresh();
     } catch (error) {
       console.error(error);
       toast({
